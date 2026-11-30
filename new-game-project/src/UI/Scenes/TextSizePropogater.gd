@@ -23,10 +23,6 @@ func _process(_delta: float) -> void:
 		tempFlag = false
 	elif textFinished == true:
 		textLabel.text = redOutText(GlobalActiveList.KnownText)
-	elif GlobalActiveList.UsedList + GlobalActiveList.ActiveList != GlobalActiveList.KnownText:
-		if tempFlag != true:
-			#push_error("UsedList + ActiveList != KnownText. Last character of UsedList equals '", GlobalActiveList.UsedList.right(1), "' and the first character of ActiveList equals '", GlobalActiveList.ActiveList.left(1), "'")
-			tempFlag = true
 
 func escapeBBCode(text: String) -> String:
 	text = text.replace("[", "[lb]")
@@ -60,6 +56,19 @@ func colorBackgroundText(text : String, color : String) -> String:
 		return "[background=black]%s[/background]"
 	push_warning("Color Background Text used without valid color chosen; returning unmodified text")
 	return text
+
+
+func colorBackgroundTextArray(textArrayIndices : PackedInt32Array, color : String) -> void:
+	var _KnownTextArrayCopy : PackedStringArray = GlobalActiveList.KnownTextArray
+	for index in textArrayIndices:
+		var _char : String = _KnownTextArrayCopy.get(index)
+		var _modifiedChar : String = colorBackgroundText(_char, color)
+		_KnownTextArrayCopy.set(index, _modifiedChar)
+	var _KnownTextString : String = "".join(_KnownTextArrayCopy)
+	GlobalActiveList.KnownText = _KnownTextString
+
+	# Verification Check
+	pass
 
 func LastWordFinished(status : bool) -> void:
 	textFinished = status
