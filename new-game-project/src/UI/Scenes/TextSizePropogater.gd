@@ -1,4 +1,5 @@
 extends MarginContainer
+class_name TextDisplayScript
 
 @export var textLabel : RichTextLabel
 
@@ -24,7 +25,7 @@ func _process(_delta: float) -> void:
 	elif textFinished == true:
 		textLabel.text = redOutText(GlobalActiveList.KnownText)
 
-func escapeBBCode(text: String) -> String:
+static func escapeBBCode(text: String) -> String:
 	text = text.replace("[", "[lb]")
 	text = text.replace("]", "[rb]")
 	return text
@@ -49,16 +50,16 @@ func colorText(text : String, color : String) -> String:
 	return text
 
 
-func colorBackgroundText(text : String, color : String) -> String:
+static func colorBackgroundText(text : String, color : String) -> String:
 	color = color.to_lower()
 	text = escapeBBCode(text)
 	if color == "black":
-		return "[background=black]%s[/background]"
+		return "[bgcolor=black]%s[/bgcolor]" % text
 	push_warning("Color Background Text used without valid color chosen; returning unmodified text")
 	return text
 
 
-func colorBackgroundTextArray(textArrayIndices : PackedInt32Array, color : String) -> void:
+static func colorBackgroundTextArray(textArrayIndices : PackedInt32Array, color : String) -> void:
 	var _KnownTextArrayCopy : PackedStringArray = GlobalActiveList.KnownTextArray
 	for index in textArrayIndices:
 		var _char : String = _KnownTextArrayCopy.get(index)

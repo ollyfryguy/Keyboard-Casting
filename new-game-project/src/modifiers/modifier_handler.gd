@@ -65,7 +65,7 @@ func handleModifyRequest(modifiedText : String) -> void:
 
 
 func handleBlackoutRequest(characterIndices : PackedInt32Array) -> void:
-
+	TextDisplayScript.colorBackgroundTextArray(characterIndices, "black")
 	pass
 
 

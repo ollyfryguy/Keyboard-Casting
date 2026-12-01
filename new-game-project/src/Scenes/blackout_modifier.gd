@@ -4,11 +4,16 @@ var errorHash : String = "arbitrary error code".sha256_text()
 @onready var blackoutTimer : Timer = $BlackoutTimer
 @onready var killTimer : Timer = $KillTimer
 
+signal blackoutRequest(arrayofIndexes : PackedInt32Array)
+
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	connectInitialization()
 	super._ready()
+	var _parentNode : Node = get_parent()
+	if (_parentNode != null):
+		blackoutRequest.connect(_parentNode.handleBlackoutRequest)
 	pass # Replace with function body.
 
 
@@ -24,7 +29,7 @@ func blackoutText() -> void:
 		var arrayofIndexes : PackedInt32Array
 		for index in range(validWord.length()):
 			arrayofIndexes.append(startingIndex + index)
-		print(arrayofIndexes)
+		blackoutRequest.emit(arrayofIndexes)
 		
 	pass
 
