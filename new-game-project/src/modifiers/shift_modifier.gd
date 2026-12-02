@@ -1,6 +1,7 @@
 extends AbstractModifier
 
 var shiftAmount : int
+var skipFlag : bool
 
 # _ready handled by abstract modifier
 func _ready() -> void:
@@ -27,16 +28,29 @@ func shiftText() -> void:
 	for index in _randomWord.length():
 		var _originalCharacter : String = _randomWord[index]
 		var _character : String = _originalCharacter.to_lower()
-		if _character == " ":
-			_characterArray.append(_originalCharacter)
-		elif alphabet.find(_character) != -1:
-			var _shiftedCharacter : String
-			_shiftedCharacter = alphabet.get((alphabet.find(_character) + shiftAmount) % alphabet.size())
-			if _originalCharacter != _character:
-				_shiftedCharacter = _shiftedCharacter.to_upper()
-			_characterArray.append(_shiftedCharacter)
+
+		if skipFlag == true:
+			# If the character is presumably the end of a BBCode tag, stop skipping characters
+			if _character == "]":
+				skipFlag = false
 		else:
-			push_error("Couldn't find _character; not in standard alphabet.")
+			if _character == " ":
+				_characterArray.append(_originalCharacter)
+			
+			# If the character is presumably the start of a BBCode tag, start skipping characters
+			if _character == "[":
+				skipFlag = true
+
+			elif alphabet.find(_character) != -1:
+				var _shiftedCharacter : String
+				_shiftedCharacter = alphabet.get((alphabet.find(_character) + shiftAmount) % alphabet.size())
+				if _originalCharacter != _character:
+					_shiftedCharacter = _shiftedCharacter.to_upper()
+				_characterArray.append(_shiftedCharacter)
+			else:
+				push_warning("Couldn't find _character; not in standard alphabet.")
+				_characterArray.append(_originalCharacter)
+
 
 	_knownTextArray.insert(_randomWordIndex, "".join(_characterArray))
 	var shiftedText : String = " ".join(_knownTextArray)
