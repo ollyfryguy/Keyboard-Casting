@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://d8bleaisislu"]
+
+[ext_resource type="Script" uid="uid://cllt1qhmxflot" path="res://src/Scenes/blackout_modifier.gd" id="1_ppqan"]
+
+[node name="BlackoutModifier" type="Node" unique_id=1588574339]
+script = ExtResource("1_ppqan")
+
+[node name="BlackoutTimer" type="Timer" parent="." unique_id=151217229]
+wait_time = 0.25
+ignore_time_scale = true
+
+[node name="KillTimer" type="Timer" parent="." unique_id=937938041]
+wait_time = 6.5
+one_shot = true
