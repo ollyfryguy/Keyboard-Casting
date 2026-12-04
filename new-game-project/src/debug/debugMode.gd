@@ -26,6 +26,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if debugModeToggle == true:
 		if event.keycode == Key.KEY_CTRL and _isInputValid(event):
 			requestedModifierCreation.emit("BlackoutModifier")
+			print(GlobalActiveList.KnownText)
 		
 		if event.keycode == Key.KEY_HOME and _isInputValid(event):
 			GlobalActiveList.PlayerText = GlobalActiveList.KnownText

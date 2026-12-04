@@ -61,9 +61,30 @@ static func colorBackgroundText(text : String, color : String) -> String:
 
 static func colorBackgroundTextArray(textArrayIndices : PackedInt32Array, color : String) -> void:
 	var _KnownTextArrayCopy : PackedStringArray = GlobalActiveList.KnownTextArray
+
+	color = color.to_lower()
+
 	for index in textArrayIndices:
 		var _char : String = _KnownTextArrayCopy.get(index)
-		var _modifiedChar : String = colorBackgroundText(_char, color)
+		_char = escapeBBCode(_char)
+		var _modifiedChar : String
+	
+		# If at starting index of consecutive indices
+		if textArrayIndices.find(index + 1) != -1 and textArrayIndices.find(index - 1) == -1:
+			_modifiedChar = "[bgcolor=%s]%s" % [color, _char]
+		
+		# If at index in the middle of consecutive indices
+		elif textArrayIndices.find(index + 1) != -1 and textArrayIndices.find(index - 1) != -1:
+			_modifiedChar = _char
+		
+		# If at index at the end of consecutive indices
+		elif textArrayIndices.find(index + 1) == -1 and textArrayIndices.find(index - 1) != -1:
+			_modifiedChar = "%s[/bgcolor]" % _char
+		
+		# If at lone index
+		elif textArrayIndices.find(index + 1) == -1 and textArrayIndices.find(index - 1) == -1:
+			_modifiedChar = colorBackgroundText(_char, color)
+
 		_KnownTextArrayCopy.set(index, _modifiedChar)
 	var _KnownTextString : String = "".join(_KnownTextArrayCopy)
 	GlobalActiveList.KnownText = _KnownTextString
