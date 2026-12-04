@@ -32,7 +32,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			GlobalActiveList.PlayerText = GlobalActiveList.KnownText
 		
 		if event.keycode == Key.KEY_PAGEDOWN and _isInputValid(event):
-			print("Known Text Array: ", GlobalActiveList.KnownTextArray)
+			#print("Known Text Array: ", GlobalActiveList.KnownTextArray)
+			requestedModifierCreation.emit("ShiftModifier")
 
 
 

@@ -29,17 +29,21 @@ func shiftText() -> void:
 		var _originalCharacter : String = _randomWord[index]
 		var _character : String = _originalCharacter.to_lower()
 
+		if _character == "]":
+			skipFlag = false
+
 		if skipFlag == true:
-			# If the character is presumably the end of a BBCode tag, stop skipping characters
-			if _character == "]":
-				skipFlag = false
-		else:
+			_characterArray.append(_originalCharacter)
+			# If the character is presumably the end of a BBCode tag, stop adding characters as is.
+
+		if skipFlag == false:
 			if _character == " ":
 				_characterArray.append(_originalCharacter)
 			
-			# If the character is presumably the start of a BBCode tag, start skipping characters
-			if _character == "[":
+			# If the character is presumably the start of a BBCode tag, start adding characters as is.
+			elif _character == "[":
 				skipFlag = true
+				_characterArray.append("[")
 
 			elif alphabet.find(_character) != -1:
 				var _shiftedCharacter : String
