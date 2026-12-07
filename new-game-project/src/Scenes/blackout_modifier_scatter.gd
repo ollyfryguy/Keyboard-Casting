@@ -6,6 +6,8 @@ extends AbstractModifier
 ## Amount of characters to be censored per iteration of [member blackoutTimer]
 @export var censorsPerIteration : int
 
+var buffer : int = 3
+
 signal blackoutRequest(arrayofIndexes : PackedInt32Array)
 
 
@@ -20,30 +22,41 @@ func _ready() -> void:
 
 
 func connectInitialization() -> void:
-	#initialized.connect(blackoutText)
+	initialized.connect(blackoutText)
 	pass
-'''
+
+
 func blackoutText() -> void:
-	var startingIndex : int = GlobalActiveList.KnownText.find(validWord)
-	var arrayofIndexes : PackedInt32Array
-	for index in range(validWord.length()):
-		arrayofIndexes.append(startingIndex + index)
-	blackoutRequest.emit(arrayofIndexes)
-		
-	pass
-'''
-func _findValidWord() -> String:
-	var attemptIndex : int = 0
-	while attemptIndex >= 0 and attemptIndex < 10:
-		var dictionary : Dictionary = randomWordMap(_textToWordArray(knownText))
-		var word : String = dictionary.keys().get(0)
-		if TextDictionary.words.find(word) != -1:
-			return str(word)
-		else:
-			attemptIndex += 1
-	push_warning("No valid word found for blackout modifier, aborting.")
-	#return errorHash
-	return ""
+	var characterIndices : PackedInt32Array = _getCharacterIndices()
+	blackoutRequest.emit(characterIndices)
 
 func _getCharacterIndices() -> PackedInt32Array:
-	return []
+	var validText : String = knownText.substr(buffer)
+	var chosenIndices : PackedInt32Array = []
+	for index in range(censorsPerIteration):
+		chosenIndices.sort()
+		var _charIndex : int = _getRandomIndexWithExclusion(0, validText.length(), chosenIndices)
+		chosenIndices.append(_charIndex)
+
+	return chosenIndices
+
+
+## Requires a sorted excludeArray (set ascendingly)
+func _getRandomIndexWithExclusion(startingIndex : int, endingIndex : int, excludeArray : PackedInt32Array) -> int:
+	var _randomIndex : int = startingIndex + randi_range(0, endingIndex - startingIndex + 1 - excludeArray.size())
+	for index in excludeArray:
+		if _randomIndex < index:
+			break
+		_randomIndex += 1
+	return _randomIndex
+
+func _onBlackoutTimerTimeout() -> void:
+	# clearBlackout()
+	blackoutText()
+	pass # Replace with function body.
+
+
+func _onKillTimerTimeout() -> void:
+	# clearBlackout()
+	destroySelf()
+	pass # Replace with function body.
