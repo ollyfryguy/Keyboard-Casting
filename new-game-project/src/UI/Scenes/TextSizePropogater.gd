@@ -92,5 +92,18 @@ static func colorBackgroundTextArray(textArrayIndices : PackedInt32Array, color 
 	# Verification Check
 	pass
 
+
+static func removeBBCode(text : String ) -> String:
+	var _KnownTextArrayCopy : PackedStringArray = GlobalActiveList.KnownTextArray
+	
+	for character in _KnownTextArrayCopy:
+		if character == "[":
+			#Do Something
+			pass
+		elif character == "]":
+			#Do Something
+			pass
+	return ""
+
 func LastWordFinished(status : bool) -> void:
 	textFinished = status
