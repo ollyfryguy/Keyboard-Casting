@@ -33,7 +33,11 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		
 		if event.keycode == Key.KEY_PAGEDOWN and _isInputValid(event):
 			#print("Known Text Array: ", GlobalActiveList.KnownTextArray)
-			requestedModifierCreation.emit("ShiftModifier")
+			#requestedModifierCreation.emit("ShiftModifier")
+			TextDisplayScript.removeBBCode()
+			print("Removed BBCode")
+
+		
 
 
 

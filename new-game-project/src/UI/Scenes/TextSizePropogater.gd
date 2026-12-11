@@ -93,17 +93,33 @@ static func colorBackgroundTextArray(textArrayIndices : PackedInt32Array, color 
 	pass
 
 
-static func removeBBCode(text : String ) -> String:
+static func removeBBCode() -> void:
 	var _KnownTextArrayCopy : PackedStringArray = GlobalActiveList.KnownTextArray
+	var _KnownTextString : String = "".join(_KnownTextArrayCopy)
+	var _BBCodeArray : Array[Array]
+	var _BBCodeChunk : Array[String]
+	var flag : bool = false
+
+	for character : String in _KnownTextArrayCopy:
+		if flag == true:
+			_BBCodeChunk.append(character)
+		elif character == "[":
+			_BBCodeChunk.append(character)
+			flag = true
+		if character == "]":
+			flag = false
+			"".join(_BBCodeChunk)
+			_BBCodeArray.append(_BBCodeChunk)
 	
-	for character in _KnownTextArrayCopy:
-		if character == "[":
-			#Do Something
-			pass
-		elif character == "]":
-			#Do Something
-			pass
-	return ""
+
+	print(_BBCodeArray)
+	for array : Array in _BBCodeArray:
+		var chunkString : String = "".join(array)
+		_KnownTextString.replace(chunkString, "")
+	
+
+	GlobalActiveList.KnownText = _KnownTextString
+
 
 func LastWordFinished(status : bool) -> void:
 	textFinished = status
