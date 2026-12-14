@@ -109,15 +109,14 @@ static func removeBBCode() -> void:
 		if character == "]":
 			flag = false
 			"".join(_BBCodeChunk)
-			_BBCodeArray.append(_BBCodeChunk)
-	
+			_BBCodeArray.append(_BBCodeChunk.duplicate_deep())
+			_BBCodeChunk.clear()
 
-	print(_BBCodeArray)
 	for array : Array in _BBCodeArray:
 		var chunkString : String = "".join(array)
-		_KnownTextString.replace(chunkString, "")
+		print(chunkString)
+		_KnownTextString = _KnownTextString.replace(chunkString, "")
 	
-
 	GlobalActiveList.KnownText = _KnownTextString
 
 
