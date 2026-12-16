@@ -67,5 +67,5 @@ func ResetText() -> void:
 	currentWords.append_array(getRandomWord(10))
 	formattedWordList = formatWordArray(currentWords)
 	GlobalActiveList.PlayerText = ""
-	sentWordRequest.emit(formattedWordList)
 	GlobalActiveList.KnownText = formattedWordList
+	sentWordRequest.emit(formattedWordList)

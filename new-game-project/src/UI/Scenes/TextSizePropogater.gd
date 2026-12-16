@@ -7,6 +7,11 @@ var textFinished : bool = false
 
 var tempFlag : bool = false
 
+## KnownText, modified to contain viewable portions (like BBCode)
+var displayText : String
+var displayUsedText : String
+var displayActiveText : String
+
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -19,11 +24,39 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
+	'''
+	var sharedLength := 0
+		while sharedLength < KnownText.length() and sharedLength < PlayerText.length() and KnownText.substr(sharedLength, 1) == PlayerText.substr(sharedLength, 1):
+			sharedLength += 1
+		UsedList = KnownText.substr(0, sharedLength)
+
+		if KnownText.begins_with(PlayerText):
+			ActiveList = KnownText.substr(PlayerText.length())
+		
+		if UsedList + ActiveList != KnownText:
+			ActiveList = ActiveList.substr(1)
+	'''
+
+	displayText = GlobalActiveList.KnownText
+	# displayText = addCachedChanges(displayText)
+	var sharedLength := 0
+	while sharedLength < displayText.length() and sharedLength < GlobalActiveList.PlayerText.length() and displayText.substr(sharedLength, 1) == GlobalActiveList.PlayerText.substr(sharedLength, 1):
+		sharedLength += 1
+	displayUsedText = displayText.substr(0, sharedLength)
+
+	if displayText.begins_with(GlobalActiveList.PlayerText):
+		displayActiveText = displayText.substr(GlobalActiveList.PlayerText.length())
+	
+	if displayUsedText + displayActiveText != displayText:
+		displayActiveText = displayActiveText.substr(1)
+
+
+
 	if textFinished == false and GlobalActiveList.UsedList + GlobalActiveList.ActiveList == GlobalActiveList.KnownText:
-		textLabel.text = grayOutText(GlobalActiveList.UsedList) + GlobalActiveList.ActiveList
+		textLabel.text = grayOutText(displayUsedText) + displayActiveText
 		tempFlag = false
 	elif textFinished == true:
-		textLabel.text = redOutText(GlobalActiveList.KnownText)
+		textLabel.text = redOutText(displayText)
 
 static func escapeBBCode(text: String) -> String:
 	text = text.replace("[", "[lb]")
@@ -93,7 +126,7 @@ static func colorBackgroundTextArray(textArrayIndices : PackedInt32Array, color 
 	pass
 
 
-static func removeBBCode() -> void:
+static func removeBBCodeFromKnown() -> void:
 	var _KnownTextArrayCopy : PackedStringArray = GlobalActiveList.KnownTextArray
 	var _KnownTextString : String = "".join(_KnownTextArrayCopy)
 	var _BBCodeArray : Array[Array]
@@ -119,6 +152,30 @@ static func removeBBCode() -> void:
 	
 	GlobalActiveList.KnownText = _KnownTextString
 
+func _removeBBCode(text : String) -> String:
+	var textArray : PackedStringArray = text.split("")
+	var _BBCodeArray : Array[Array]
+	var _BBCodeChunk : Array[String]
+	var flag : bool = false
+
+	for character : String in textArray:
+		if flag == true:
+			_BBCodeChunk.append(character)
+		elif character == "[":
+			_BBCodeChunk.append(character)
+			flag = true
+		if character == "]":
+			flag = false
+			"".join(_BBCodeChunk)
+			_BBCodeArray.append(_BBCodeChunk.duplicate_deep())
+			_BBCodeChunk.clear()
+
+	for array : Array in _BBCodeArray:
+		var chunkString : String = "".join(array)
+		print(chunkString)
+		text = text.replace(chunkString, "")
+	
+	return text
 
 func LastWordFinished(status : bool) -> void:
 	textFinished = status
