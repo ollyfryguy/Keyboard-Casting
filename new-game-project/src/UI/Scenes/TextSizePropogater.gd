@@ -12,6 +12,9 @@ var displayText : String
 var displayUsedText : String
 var displayActiveText : String
 
+## Key name is the index of the cached change, with the GREATEST value being the most recent change.
+static var changesCache : Dictionary[PackedInt32Array, String] = {}
+
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -44,6 +47,8 @@ func _process(_delta: float) -> void:
 		sharedLength += 1
 	displayUsedText = displayText.substr(0, sharedLength)
 
+	# cacheChanges()
+
 	if displayText.begins_with(GlobalActiveList.PlayerText):
 		displayActiveText = displayText.substr(GlobalActiveList.PlayerText.length())
 	
@@ -63,6 +68,32 @@ static func escapeBBCode(text: String) -> String:
 	text = text.replace("]", "[rb]")
 	return text
 
+
+## Only desired for BBCode additions / visual only additions
+static func cacheChange(knownTextIndices : PackedInt32Array, typeOfChange : String) -> void:
+	match typeOfChange:
+		"BlackoutModifier":
+			if changesCache.has(knownTextIndices) != true:
+				changesCache.set(knownTextIndices, typeOfChange)
+			else:
+				push_warning("Attempted to cache an exact replica of dictionary key; cache aborted")
+		_: push_error("Attempted to cache a change of invalid type.")
+	pass
+
+
+static func addCachedChange(textToAlter : String, isDestructive : bool) -> void:
+	var sortedKeys : Array[PackedInt32Array] = changesCache.keys().duplicate(true)
+	sortedKeys.sort()
+	sortedKeys.reverse()
+	for key in sortedKeys:
+		var value : String = changesCache.get(key)
+		match value:
+			"BlackoutModifier":
+				colorBackgroundTextArray(key, "black")
+			_: push_error("Attempted to apply a cached change with invalid value")
+		if isDestructive:
+			changesCache.erase(key)
+		pass
 
 func grayOutText(text : String) -> String:
 	text = escapeBBCode(text)
