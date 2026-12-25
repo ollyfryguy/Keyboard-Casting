@@ -8,9 +8,9 @@ var textFinished : bool = false
 var tempFlag : bool = false
 
 ## KnownText, modified to contain viewable portions (like BBCode)
-var displayText : String
-var displayUsedText : String
-var displayActiveText : String
+static var displayText : String
+static var displayUsedText : String
+static var displayActiveText : String
 
 ## Key name is the index of the cached change, with the GREATEST value being the most recent change.
 static var changesCache : Dictionary[PackedInt32Array, String] = {}
@@ -27,38 +27,31 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta: float) -> void:
-	'''
-	var sharedLength := 0
-		while sharedLength < KnownText.length() and sharedLength < PlayerText.length() and KnownText.substr(sharedLength, 1) == PlayerText.substr(sharedLength, 1):
-			sharedLength += 1
-		UsedList = KnownText.substr(0, sharedLength)
-
-		if KnownText.begins_with(PlayerText):
-			ActiveList = KnownText.substr(PlayerText.length())
-		
-		if UsedList + ActiveList != KnownText:
-			ActiveList = ActiveList.substr(1)
-	'''
 
 	displayText = GlobalActiveList.KnownText
-	# displayText = addCachedChanges(displayText)
+	applyCachedChanges(displayText, false)
 	var sharedLength := 0
 	while sharedLength < displayText.length() and sharedLength < GlobalActiveList.PlayerText.length() and displayText.substr(sharedLength, 1) == GlobalActiveList.PlayerText.substr(sharedLength, 1):
 		sharedLength += 1
 	displayUsedText = displayText.substr(0, sharedLength)
 
-	# cacheChanges()
-
 	if displayText.begins_with(GlobalActiveList.PlayerText):
 		displayActiveText = displayText.substr(GlobalActiveList.PlayerText.length())
-	
+		
 	if displayUsedText + displayActiveText != displayText:
 		displayActiveText = displayActiveText.substr(1)
 
 
 
-	if textFinished == false and GlobalActiveList.UsedList + GlobalActiveList.ActiveList == GlobalActiveList.KnownText:
+	# Clear cache if reset occurs (KnownText completely changed, e.g., empty)
+	if displayText == "":
+		if changesCache.size() > 0:
+			changesCache.clear()
+
+
+	if textFinished == false:
 		textLabel.text = grayOutText(displayUsedText) + displayActiveText
+		# print("Display Text", displayText)
 		tempFlag = false
 	elif textFinished == true:
 		textLabel.text = redOutText(displayText)
@@ -75,13 +68,15 @@ static func cacheChange(knownTextIndices : PackedInt32Array, typeOfChange : Stri
 		"BlackoutModifier":
 			if changesCache.has(knownTextIndices) != true:
 				changesCache.set(knownTextIndices, typeOfChange)
+				print("Changes Cached")
+				print(changesCache)
 			else:
 				push_warning("Attempted to cache an exact replica of dictionary key; cache aborted")
 		_: push_error("Attempted to cache a change of invalid type.")
 	pass
 
 
-static func addCachedChange(textToAlter : String, isDestructive : bool) -> void:
+static func applyCachedChanges(textToAlter : String, isDestructive : bool) -> void:
 	var sortedKeys : Array[PackedInt32Array] = changesCache.keys().duplicate(true)
 	sortedKeys.sort()
 	sortedKeys.reverse()
@@ -124,12 +119,12 @@ static func colorBackgroundText(text : String, color : String) -> String:
 
 
 static func colorBackgroundTextArray(textArrayIndices : PackedInt32Array, color : String) -> void:
-	var _KnownTextArrayCopy : PackedStringArray = GlobalActiveList.KnownTextArray
+	var _DisplayTextArrayCopy : PackedStringArray = displayText.split()
 
 	color = color.to_lower()
 
 	for index in textArrayIndices:
-		var _char : String = _KnownTextArrayCopy.get(index)
+		var _char : String = _DisplayTextArrayCopy.get(index)
 		_char = escapeBBCode(_char)
 		var _modifiedChar : String
 	
@@ -149,22 +144,22 @@ static func colorBackgroundTextArray(textArrayIndices : PackedInt32Array, color 
 		elif textArrayIndices.find(index + 1) == -1 and textArrayIndices.find(index - 1) == -1:
 			_modifiedChar = colorBackgroundText(_char, color)
 
-		_KnownTextArrayCopy.set(index, _modifiedChar)
-	var _KnownTextString : String = "".join(_KnownTextArrayCopy)
-	GlobalActiveList.KnownText = _KnownTextString
+		_DisplayTextArrayCopy.set(index, _modifiedChar)
+	var displayTextString : String = "".join(_DisplayTextArrayCopy)
+	displayText = displayTextString
 
 	# Verification Check
 	pass
 
 
-static func removeBBCodeFromKnown() -> void:
-	var _KnownTextArrayCopy : PackedStringArray = GlobalActiveList.KnownTextArray
-	var _KnownTextString : String = "".join(_KnownTextArrayCopy)
+static func removeBBCodeFromDisplay() -> void:
+	var _DisplayTextArrayCopy : PackedStringArray = displayText.split()
+	var _displayTextCopy : String = displayText
 	var _BBCodeArray : Array[Array]
 	var _BBCodeChunk : Array[String]
 	var flag : bool = false
 
-	for character : String in _KnownTextArrayCopy:
+	for character : String in _DisplayTextArrayCopy:
 		if flag == true:
 			_BBCodeChunk.append(character)
 		elif character == "[":
@@ -179,9 +174,16 @@ static func removeBBCodeFromKnown() -> void:
 	for array : Array in _BBCodeArray:
 		var chunkString : String = "".join(array)
 		print(chunkString)
-		_KnownTextString = _KnownTextString.replace(chunkString, "")
+		_displayTextCopy = _displayTextCopy.replace(chunkString, "")
 	
-	GlobalActiveList.KnownText = _KnownTextString
+	displayText = _displayTextCopy
+
+
+
+static func removeBlackoutBBCode() -> void:
+	displayText = displayText.replace("[bgcolor=black]", "")
+	displayText = displayText.replace("[/bgcolor]", "")
+
 
 func _removeBBCode(text : String) -> String:
 	var textArray : PackedStringArray = text.split("")

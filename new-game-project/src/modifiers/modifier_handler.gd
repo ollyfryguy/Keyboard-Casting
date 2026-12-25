@@ -65,8 +65,9 @@ func handleModifyRequest(modifiedText : String) -> void:
 
 
 func handleBlackoutRequest(characterIndices : PackedInt32Array) -> void:
-	TextDisplayScript.colorBackgroundTextArray(characterIndices, "black")
-	pass
+	if characterIndices.find(-1) == -1:
+		TextDisplayScript.cacheChange(characterIndices, "BlackoutModifier")
+		print("DISPLAY TEXT: ",TextDisplayScript.displayText)
 
 
 func _onTempTimerTimeout() -> void:
